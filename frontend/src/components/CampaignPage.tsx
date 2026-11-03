@@ -70,7 +70,7 @@ function buildCallerReportMessage(displayName: string, called: number, total: nu
     }
     const percent = total > 0 ? Math.round((called / total) * 100) : 0;
 
-    return `📊 Dist Council Calling Report\n\n` +
+    return `📊 Welfare Lab Calling Report\n\n` +
         `👤 ${displayName}\n` +
         `${statusEmoji} ${statusText}\n` +
         `📞 ${called}/${total} completed (${percent}%)`;
