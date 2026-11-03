@@ -19,6 +19,7 @@ interface Member {
     callRemarks?: string;
     mentor: string;
     mentorName?: string;
+    role?: string;
 }
 
 const CALL_STATUS_OPTIONS = [
@@ -522,6 +523,9 @@ export default function CampaignPage() {
                                             </span>
                                         )}
                                     </div>
+                                    {member.role && (
+                                        <div style={{ color: '#0b6e4f', fontSize: '13px', fontWeight: 600, marginBottom: '3px' }}>{member.role}</div>
+                                    )}
                                     <div style={{ color: '#666', fontSize: '14px', marginBottom: '5px' }}>
                                         {member.unit ? `${member.unit} · ${member.zone}` : member.zone}
                                     </div>

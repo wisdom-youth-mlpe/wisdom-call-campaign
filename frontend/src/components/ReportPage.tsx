@@ -27,8 +27,8 @@ interface Report {
     byStatus: StatusCount[];
     byZone: (GroupStat & { zone: string })[];
     byMentor?: (GroupStat & { mentor: string; mentorName?: string })[];
-    pending: { zone: string; unit: string; name: string; mobile: string; mentor: string; mentorName?: string }[];
-    completed: { zone: string; unit: string; name: string; mobile: string; mentor: string; mentorName?: string; callStatus: string; callRemarks: string }[];
+    pending: { zone: string; unit: string; name: string; mobile: string; mentor: string; mentorName?: string; role?: string }[];
+    completed: { zone: string; unit: string; name: string; mobile: string; mentor: string; mentorName?: string; role?: string; callStatus: string; callRemarks: string }[];
 }
 
 const STATUS_ICONS: Record<string, string> = {
@@ -424,7 +424,7 @@ export default function ReportPage({ orgWide = false }: { orgWide?: boolean }) {
                                             {STATUS_ICONS[c.callStatus] || '•'} {c.name}
                                         </div>
                                         <div className="pending-meta">
-                                            {c.unit}{c.mobile ? ` · ${c.mobile}` : ''} · {labelByStatus[c.callStatus] || c.callStatus}
+                                            {c.unit}{c.role ? ` · ${c.role}` : ''}{c.mobile ? ` · ${c.mobile}` : ''} · {labelByStatus[c.callStatus] || c.callStatus}
                                             {canSeeAllMentors && c.mentor ? ` · 👤 ${c.mentorName || c.mentor}` : ''}
                                         </div>
                                         {c.callRemarks && (
@@ -454,7 +454,7 @@ export default function ReportPage({ orgWide = false }: { orgWide?: boolean }) {
                                     <div key={idx} className="pending-item">
                                         <div className="pending-name">{p.name}</div>
                                         <div className="pending-meta">
-                                            {p.unit}{p.mobile ? ` · ${p.mobile}` : ''}{canSeeAllMentors && p.mentor ? ` · 👤 ${p.mentorName || p.mentor}` : ''}
+                                            {p.unit}{p.role ? ` · ${p.role}` : ''}{p.mobile ? ` · ${p.mobile}` : ''}{canSeeAllMentors && p.mentor ? ` · 👤 ${p.mentorName || p.mentor}` : ''}
                                         </div>
                                     </div>
                                 ))}

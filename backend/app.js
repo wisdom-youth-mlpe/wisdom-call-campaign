@@ -28,7 +28,7 @@ app.use(bodyParser.json());
 const SPREADSHEET_ID = process.env.SPREADSHEET_ID;
 const GOOGLE_AUTH_EMAIL = process.env.GOOGLE_AUTH_EMAIL;
 // Data tab name; columns: A=Zone, B=Unit, C=Name, D=Mobile, E=Call status, F=Call response,
-// G=Mentor, H=Present (checkin), I=Peace Radio (checkin), J=Zameel (checkin)
+// G=Mentor, H=Present (checkin), I=Peace Radio (checkin), J=Zameel (checkin), K=Role (optional)
 const SHEET_TAB = process.env.SHEET_TAB || 'ExecutiveList';
 
 // Robust parsing for the private key
@@ -73,7 +73,7 @@ const auth = new google.auth.GoogleAuth({
 
 const sheets = google.sheets({ version: 'v4', auth });
 
-// Row shape helper for the data tab (A2:G)
+// Row shape helper for the data tab (A2:K; H–J are check-in only and ignored here)
 const rowToMember = (row) => ({
     zone: (row[0] || '').trim(),
     unit: (row[1] || '').trim(),
@@ -81,7 +81,8 @@ const rowToMember = (row) => ({
     mobile: (row[3] || '').trim(),
     callStatus: (row[4] || '').trim(),
     callRemarks: (row[5] || '').trim(),
-    mentor: (row[6] || '').trim()
+    mentor: (row[6] || '').trim(),
+    role: (row[10] || '').trim()
 });
 
 // Mentors (sheet admins) only see rows assigned to them; the master admin and
@@ -117,7 +118,7 @@ const CALL_STATUS_OPTIONS = [
 const fetchMembers = async () => {
     const response = await sheets.spreadsheets.values.get({
         spreadsheetId: SPREADSHEET_ID,
-        range: `${SHEET_TAB}!A2:G`,
+        range: `${SHEET_TAB}!A2:K`,
     });
     return (response.data.values || []).map(rowToMember).filter(m => m.mentor);
 };
@@ -451,10 +452,10 @@ app.get('/api/report', authenticateToken, async (req, res) => {
             byZone,
             pending: members
                 .filter(m => !m.callStatus)
-                .map(({ zone, unit, name, mobile, mentor }) => ({ zone, unit, name, mobile, mentor, mentorName: nameByUsername[mentor] || '' })),
+                .map(({ zone, unit, name, mobile, mentor, role }) => ({ zone, unit, name, mobile, mentor, role, mentorName: nameByUsername[mentor] || '' })),
             completed: members
                 .filter(m => m.callStatus)
-                .map(({ zone, unit, name, mobile, mentor, callStatus, callRemarks }) => ({ zone, unit, name, mobile, mentor, mentorName: nameByUsername[mentor] || '', callStatus, callRemarks }))
+                .map(({ zone, unit, name, mobile, mentor, role, callStatus, callRemarks }) => ({ zone, unit, name, mobile, mentor, role, mentorName: nameByUsername[mentor] || '', callStatus, callRemarks }))
         };
 
         // Per-mentor breakdown whenever the org-wide view is active
